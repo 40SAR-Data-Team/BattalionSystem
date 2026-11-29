@@ -32,6 +32,11 @@ vi.mock('@vercel/analytics', () => ({
   track: vi.fn(),
 }))
 
+// Realtime's WebSocket (undici) rejects jsdom's Event class, throwing an unhandled error; tests don't need cross-device sync
+vi.mock('@/frontend/hooks/useRealtimeSync', () => ({
+  useRealtimeSync: () => {},
+}))
+
 // jsdom has <dialog> but not its modal API; open/close by attribute so dialogs render in tests
 if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
   HTMLDialogElement.prototype.showModal = function () { this.open = true }

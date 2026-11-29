@@ -113,7 +113,7 @@ export default function OverviewTab({ company }: { company: Company }) {
                   <span className="text-sm text-ink-60">{strength(b.members)}</span>
                 </div>
                 <ul className="text-sm">
-                  {b.members.map(({ soldier: s, reasons, flagged }) => {
+                  {b.members.map(({ soldier: s, reasons, flagged, duty }) => {
                     const keyed = !!flagged || (reasons.length > 0 && reasons[0] !== NO_REASON)
                     return (
                       <li key={s.name}>
@@ -122,6 +122,7 @@ export default function OverviewTab({ company }: { company: Company }) {
                           <span className={`truncate ${reasons.length ? 'text-ink-60' : 'text-ink'}`}>{[s.four_d, s.rank, s.name].filter(Boolean).join(' ')}</span>
                           {reasons.length > 0 && <span className="ml-auto shrink-0 text-xs text-ink-60">{reasons.join(', ')}</span>}
                           {flagged && <span className="ml-auto shrink-0 text-xs text-ink-60">⚠️ {flagged.join(', ')}</span>}
+                          {duty && !reasons.length && !flagged && <span className="ml-auto shrink-0 text-xs text-ink-60">{duty}</span>}
                         </label>
                       </li>
                     )

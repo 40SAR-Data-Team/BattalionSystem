@@ -17,7 +17,7 @@ test.describe('Parade State workflow', () => {
     await page.goto('/test/')
     await page.getByPlaceholder('Password').fill(password!)
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('tab', { name: 'Nominal Roll' })).toBeVisible({ timeout: 15000 })
+    await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible({ timeout: 15000 })
   })
 
   test('navigates to Parade State tab', async ({ page }) => {

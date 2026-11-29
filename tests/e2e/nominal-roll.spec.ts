@@ -9,8 +9,8 @@ test.describe('Nominal Roll workflow', () => {
     await page.goto('/test/')
     await page.getByPlaceholder('Password').fill(password!)
     await page.keyboard.press('Enter')
-    await expect(page.getByText('Nominal Roll').first()).toBeVisible({ timeout: 15000 })
-    await page.getByRole('tab', { name: 'Nominal Roll' }).click()
+    await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible({ timeout: 15000 })
+    await page.getByRole('radio', { name: 'Personnel' }).click() // opens its first tab, Nominal Roll
     await expect(page.getByText('TAN WEI LIANG')).toBeVisible({ timeout: 10000 })
   })
 

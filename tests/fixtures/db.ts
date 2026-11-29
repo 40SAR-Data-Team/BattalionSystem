@@ -18,6 +18,7 @@ function getClient() {
 export async function truncateTestDb() {
   const db = getClient()
   const test = <T extends { eq: (col: string, v: string) => unknown }>(q: T) => q.eq('company', 'test')
+  // One at a time (builders run only when awaited): parallel deletes on linked tables can deadlock
   const ops = [
     test(db.from('Duty').delete()),
     // Decisions go with their conduct (ON DELETE CASCADE)
@@ -27,9 +28,10 @@ export async function truncateTestDb() {
     test(db.from('OffLeave').delete()),
     // Only company = 'test' rows: the other companies share these tables, and PublicHolidays is battalion-wide live data
   ] as PromiseLike<{ error: { message: string } | null }>[]
-  const results = await Promise.all(ops)
-  const failed = results.find(r => r.error)
-  if (failed?.error) throw new Error(`truncateTestDb failed: ${failed.error.message}`)
+  for (const op of ops) {
+    const { error } = await op
+    if (error) throw new Error(`truncateTestDb failed: ${error.message}`)
+  }
 }
 
 export async function seedTestDb() {

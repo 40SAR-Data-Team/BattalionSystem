@@ -16,7 +16,7 @@ test.describe('Auth flow', () => {
     await page.getByPlaceholder('Password').fill(password || '')
     await page.keyboard.press('Enter')
 
-    await expect(page.getByRole('tab', { name: 'Nominal Roll' })).toBeVisible({ timeout: 15000 })
+    await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible({ timeout: 15000 })
     await expect(page.getByRole('tab', { name: 'Parade State' })).toBeVisible()
   })
 
@@ -29,7 +29,7 @@ test.describe('Auth flow', () => {
     await page.goto('/test/')
     await page.getByPlaceholder('Password').fill(password || '')
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('tab', { name: 'Nominal Roll' })).toBeVisible({ timeout: 15000 })
+    await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible({ timeout: 15000 })
 
     // Log out from the global nav
     await page.getByRole('button', { name: 'Sign Out' }).click()

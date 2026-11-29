@@ -141,7 +141,7 @@ export function DutyRosterSection({ company, settings }: Props) {
             <Group label="Extra duties">
               <ChipInput value={v.extra_duty_types} placeholder="e.g. Duty Clerk" onChange={(x) => setValue('extra_duty_types', x, { shouldDirty: true })} />
             </Group>
-            <Group label="Two names allowed (points split)">
+            <Group label="Multiple names allowed (points split)">
               <CheckList
                 options={rosterDutyTypes({ ...settings, extra_duty_types: v.extra_duty_types })}
                 value={v.multi_name_duty_types}

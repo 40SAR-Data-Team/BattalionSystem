@@ -70,6 +70,22 @@ describe('buildBunks', () => {
   })
 })
 
+describe('in-camp duties', () => {
+  it('keeps COS and Covering Medic in the bunk, labelled with the duty', () => {
+    const duties: DutyEntry[] = [
+      ...DUTIES,
+      { duty_type: 'Covering Medic', date: DAY, name: 'KAI YANG / EDMUND CHEW / JOHN SANTO' },
+    ]
+    const members = buildBunks(SOLDIERS, [], duties, DAY, new Set(), OUT_SCOPES).flatMap((g) => g.bunks.flatMap((b) => b.members))
+    const of = (name: string) => members.find((m) => m.soldier.name === name)!
+    expect(of('JOHN SANTO')).toMatchObject({ reasons: [], duty: 'COS, Covering Medic' })
+    expect(of('KAI YANG')).toMatchObject({ reasons: [], duty: 'Covering Medic' })
+    expect(of('EDMUND CHEW')).toMatchObject({ reasons: [], duty: 'Covering Medic' })
+    expect(of('JAY LIEW')).toMatchObject({ reasons: ['Guard Duty'] })
+    expect(of('JAY LIEW').duty).toBeUndefined()
+  })
+})
+
 describe('present despite a reason', () => {
   const groups = buildBunks(SOLDIERS, EXCEPTIONS, [], DAY, new Set(), OUT_SCOPES, new Set(['a']))
 

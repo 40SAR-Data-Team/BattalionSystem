@@ -23,7 +23,7 @@ export function bunkOf(s: Soldier): string | null {
 }
 
 /** Duties done in camp: the trooper still counts in the bunk. */
-const IN_CAMP_DUTIES = ['COS', 'Duty Clerk']
+const IN_CAMP_DUTIES = ['COS', 'Duty Clerk', 'Duty Medic', 'Covering Medic']
 
 /** Why they are out: Status and Others show "Scope - reason", the rest their category (exceptionType), e.g. RSO. */
 const reasonLabel = (e: Exception): string =>
@@ -40,6 +40,8 @@ export interface BunkMember {
   reasons: string[]
   /** Reasons the soldier should be out but was marked present anyway; undefined otherwise. */
   flagged?: string[]
+  /** In-camp duties that day (e.g. COS); they stay in the bunk. */
+  duty?: string
 }
 
 /** A bunk and its troopers, by 4D. */
@@ -68,7 +70,8 @@ const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeri
 
 /**
  * Groups on-strength troopers by platoon and bunk with their reasons for being out on `date`.
- * Out of the bunk: an absence, an exception in `outScopes` (Settings > Overview), or a duty that day other than COS and Duty Clerk.
+ * Out of the bunk: an absence, an exception in `outScopes` (Settings > Overview), or a duty that day not in IN_CAMP_DUTIES.
+ * In-camp duties stay in and are labelled in `duty`.
  * Reasons show the exception's category (exceptionType), e.g. RSO; Status and Others show "Scope - reason".
  * `markedOut` holds soldier keys unticked by hand; `markedPresent` holds keys ticked in despite a reason (flagged).
  */
@@ -80,8 +83,10 @@ export function buildBunks(
   const keepsOut = (e: Exception) => e.counts_as_absence || outScopes.includes(e.scope)
   const active = buildActiveMap(exceptions, people, date)
   const onDuty = new Map<string, string[]>()
-  for (const d of duties.filter((d) => d.date === date && !IN_CAMP_DUTIES.includes(d.duty_type))) {
-    for (const name of splitDutyNames(d.name)) onDuty.set(name, [...(onDuty.get(name) ?? []), pointsGroupOf(d.duty_type)])
+  const inCamp = new Map<string, string[]>()
+  for (const d of duties.filter((d) => d.date === date)) {
+    const map = IN_CAMP_DUTIES.includes(d.duty_type) ? inCamp : onDuty
+    for (const name of splitDutyNames(d.name)) map.set(name, [...(map.get(name) ?? []), pointsGroupOf(d.duty_type)])
   }
 
   const bunks = new Map<string, BunkMember[]>()
@@ -98,6 +103,8 @@ export function buildBunks(
     const member: BunkMember = markedPresent.has(key) && unique.length
       ? { soldier, reasons: [], flagged: unique }
       : { soldier, reasons: unique }
+    const duty = inCamp.get(soldier.name)
+    if (duty) member.duty = duty.join(', ')
     bunks.set(label, [...(bunks.get(label) ?? []), member])
   }
 

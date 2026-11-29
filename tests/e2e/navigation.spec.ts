@@ -35,11 +35,12 @@ test.describe('Site navigation', () => {
     await page.keyboard.press('Enter')
     await expect(page.getByRole('tab', { name: 'Report Sick' })).toHaveAttribute('aria-selected', 'true', { timeout: 15000 })
 
+    await page.getByRole('radio', { name: 'Duty & Training' }).click()
     await page.getByRole('tab', { name: 'Conducts' }).click()
     await expect(page).toHaveURL(/tab=conducts/)
 
-    // Arrow keys move between tabs (WAI-ARIA tabs pattern)
+    // Arrow keys move between the section's tabs, wrapping (WAI-ARIA tabs pattern)
     await page.keyboard.press('ArrowRight')
-    await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('tab', { name: 'Duty Dashboard' })).toHaveAttribute('aria-selected', 'true')
   })
 })

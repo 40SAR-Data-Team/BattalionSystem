@@ -18,7 +18,7 @@ import GuardDutyPanel from './GuardDutyPanel'
 
 const EXTERNAL_PERSONNEL: Soldier = { rank: '', name: EXTERNAL_DUTY_PERSON, platoon: '', four_d: '' }
 
-type EditDuty = { duty_type: string; name: string; name2: string }
+type EditDuty = { duty_type: string; names: string[] }
 
 /** Week picker, the day's duty roster (inline edit) and Guard Duty. */
 export default function DutiesSection({ date, setDate, settings, data }: {
@@ -41,11 +41,11 @@ export default function DutiesSection({ date, setDate, settings, data }: {
     return dutyType !== 'Duty Clerk' || excludeExternal ? items : [...items, EXTERNAL_PERSONNEL]
   }
 
-  /** Saves the edited duty; two names are joined with DUTY_NAME_SEP. */
+  /** Saves the edited duty; multiple names are joined with DUTY_NAME_SEP. */
   async function saveDuty() {
     if (!editDuty) return
     setSaving(true)
-    const name = [editDuty.name, editDuty.name2].filter((n) => n.trim() !== '').join(DUTY_NAME_SEP).toUpperCase()
+    const name = editDuty.names.filter((n) => n.trim() !== '').join(DUTY_NAME_SEP).toUpperCase()
     if (await mutate(() => repos.duties.upsert({ duty_type: editDuty.duty_type, date, name }))) setEditDuty(null)
     setSaving(false)
   }
@@ -64,23 +64,18 @@ export default function DutiesSection({ date, setDate, settings, data }: {
               {isEditing ? (
                 <>
                   <td className={`${TD_EDIT} space-y-1`}>
-                    <SearchDropdown
-                      {...soldierDropdownProps}
-                      items={personnelFor(editDuty.duty_type, editDuty.name2 === EXTERNAL_DUTY_PERSON)}
-                      value={editDuty.name}
-                      onChange={(name) => setEditDuty({ ...editDuty, name })}
-                      inputClass={editInputClass}
-                    />
-                    {settings?.multi_name_duty_types.includes(editDuty.duty_type) && editDuty.name.trim() !== '' && (
+                    {/* Multi-name duties get one more empty box once the last is filled */}
+                    {(settings?.multi_name_duty_types.includes(dt) && editDuty.names.at(-1)?.trim() ? [...editDuty.names, ''] : editDuty.names).map((n, j) => (
                       <SearchDropdown
+                        key={j}
                         {...soldierDropdownProps}
-                        items={personnelFor(editDuty.duty_type, editDuty.name === EXTERNAL_DUTY_PERSON)}
-                        value={editDuty.name2}
-                        onChange={(name) => setEditDuty({ ...editDuty, name2: name })}
+                        items={personnelFor(dt, editDuty.names.some((x, k) => k !== j && x === EXTERNAL_DUTY_PERSON))}
+                        value={n}
+                        onChange={(name) => setEditDuty({ ...editDuty, names: Object.assign([...editDuty.names], { [j]: name }) })}
                         inputClass={editInputClass}
-                        placeholder="Second Duty Personnel?"
+                        placeholder={j > 0 ? 'Another Duty Personnel?' : undefined}
                       />
-                    )}
+                    ))}
                   </td>
                   <td className={TD_EDIT}>
                     <EditActions onSave={saveDuty} onCancel={() => setEditDuty(null)} saving={saving} />
@@ -94,8 +89,8 @@ export default function DutiesSection({ date, setDate, settings, data }: {
                       confirming={confirm.isConfirming(dt)}
                       editLabel={`Edit ${dt}`}
                       onEdit={() => {
-                        const [n1, n2] = splitDutyNames(d?.name ?? '')
-                        setEditDuty({ duty_type: dt, name: n1 ?? '', name2: n2 ?? '' })
+                        const names = splitDutyNames(d?.name ?? '')
+                        setEditDuty({ duty_type: dt, names: names.length ? names : [''] })
                       }}
                       onRequest={d ? () => confirm.request(dt) : undefined}
                       onConfirm={() => confirm.resolve(() => mutate(() => repos.duties.remove(dt, date)))}

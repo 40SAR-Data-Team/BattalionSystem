@@ -12,7 +12,7 @@ test.describe('Workspace tabs', () => {
     await page.goto('/test/')
     await page.getByPlaceholder('Password').fill(password!)
     await page.keyboard.press('Enter')
-    await expect(page.getByRole('tab', { name: 'Nominal Roll' })).toBeVisible({ timeout: 15000 })
+    await expect(page.getByRole('tab', { name: 'Overview' })).toBeVisible({ timeout: 15000 })
   })
 
   test('Overview is the default tab', async ({ page }) => {
@@ -26,6 +26,7 @@ test.describe('Workspace tabs', () => {
   })
 
   test('Off/Leave shows seeded balances, most senior first', async ({ page }) => {
+    await page.getByRole('radio', { name: 'Personnel' }).click()
     await page.getByRole('tab', { name: 'Off/Leave' }).click()
     const names = page.locator('tbody tr td:nth-child(2)')
     await expect(page.getByText('TAN WEI LIANG')).toBeVisible({ timeout: 10000 })
@@ -33,6 +34,7 @@ test.describe('Workspace tabs', () => {
   })
 
   test('Conducts: create a conduct and see the fall-outs from exceptions', async ({ page }) => {
+    await page.getByRole('radio', { name: 'Duty & Training' }).click()
     await page.getByRole('tab', { name: 'Conducts' }).click()
     await page.getByRole('button', { name: '+ New' }).click()
     await page.getByPlaceholder('Conduct name (e.g. IPPT1)').fill('ROUTE MARCH')

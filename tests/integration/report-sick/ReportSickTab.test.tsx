@@ -96,7 +96,7 @@ describe('ReportSickTab', () => {
 
     const msg = await screen.findByText(/\*MEDICAL REVIEW\*/, {}, { timeout: 10000 })
     await waitFor(() => expect(msg.textContent).toContain('NRIC: S0000000A'))
-    expect(msg.textContent).toMatch(/Rank \+ Name: \S+ WONG KAH MENG\nCoy: TEST\nNRIC: S0000000A\nDiagnosis\/Issue: Revoke FLEGS Status\nDate of most recent Medical Appointment: - NIL\nDate of Next MA: - NIL\nMemo \(Yes\/No\): Yes\nRemarks\/Requests: NIL/)
+    expect(msg.textContent).toMatch(/Rank \+ Name: \S+ WONG KAH MENG\nCoy: TEST\nNRIC: S0000000A\nDiagnosis\/Issue: Revoke FLEGS Status \(Since \d{6}\)\nDate of most recent Medical Appointment: - NIL\nDate of Next MA: - NIL\nMemo \(Yes\/No\): Yes\nRemarks\/Requests: NIL/)
   })
 })
 
