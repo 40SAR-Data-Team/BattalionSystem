@@ -18,3 +18,8 @@ jobs:
       - run: bun run type-check
       # Unit tests only: integration tests need a live Supabase instance.
       - run: bun run test:coverage
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: coverage/lcov.info
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false

@@ -30,3 +30,6 @@ graphify-out/
 backups/
 test-results/
 playwright-report/
+
+# vitest --coverage output.
+coverage/

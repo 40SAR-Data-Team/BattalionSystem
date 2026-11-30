@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="BattalionSystem: Parade state, sick, leave and duties">
+  <defs>
+    <pattern id="chev" width="32" height="14" patternUnits="userSpaceOnUse">
+      <path d="M2 3l14 8 14-8" fill="none" stroke="#4b5320" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="320" fill="#eef0e2"/>
+  <rect width="1280" height="14" fill="url(#chev)"/>
+  <rect y="306" width="1280" height="14" fill="url(#chev)"/>
+  <g fill="#4b5320" fill-opacity=".09">
+    <circle cx="1100" cy="110" r="9"/><circle cx="1140" cy="110" r="9"/><circle cx="1180" cy="110" r="9"/><circle cx="1220" cy="110" r="9"/>
+    <circle cx="1100" cy="150" r="9"/><circle cx="1140" cy="150" r="9"/><circle cx="1180" cy="150" r="9"/><circle cx="1220" cy="150" r="9"/>
+    <circle cx="1100" cy="190" r="9"/><circle cx="1140" cy="190" r="9"/><circle cx="1180" cy="190" r="9"/><circle cx="1220" cy="190" r="9"/>
+    <circle cx="1100" cy="230" r="9"/><circle cx="1140" cy="230" r="9"/><circle cx="1180" cy="230" r="9"/><circle cx="1220" cy="230" r="9"/>
+  </g>
+  <g transform="translate(80 64)">
+    <rect width="192" height="192" rx="42" fill="#4b5320"/>
+    <rect x="40" y="34" width="112" height="134" rx="12" fill="#f4f1de"/>
+    <rect x="70" y="24" width="52" height="22" rx="7" fill="#c9b46a"/>
+    <rect x="84" y="20" width="24" height="10" rx="5" fill="#4b5320"/>
+    <g fill="#4b5320">
+      <circle cx="62" cy="70" r="8"/><circle cx="84" cy="70" r="8"/><circle cx="128" cy="70" r="8"/>
+      <circle cx="84" cy="96" r="8"/><circle cx="106" cy="96" r="8"/><circle cx="128" cy="96" r="8"/>
+      <circle cx="62" cy="122" r="8"/><circle cx="106" cy="122" r="8"/><circle cx="128" cy="122" r="8"/>
+      <circle cx="62" cy="148" r="8"/><circle cx="84" cy="148" r="8"/><circle cx="106" cy="148" r="8"/><circle cx="128" cy="148" r="8"/>
+    </g>
+    <circle cx="106" cy="70" r="8" fill="#d9483b"/>
+    <circle cx="62" cy="96" r="8" fill="#e0a526"/>
+    <circle cx="84" cy="122" r="6.5" fill="none" stroke="#4b5320" stroke-width="3" stroke-dasharray="4 3"/>
+  </g>
+  <text x="320" y="166" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="68" font-weight="800" fill="#2f3415">BattalionSystem</text>
+  <text x="322" y="220" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" fill="#5c6150">Parade state, sick, leave and duties</text>
+</svg>
