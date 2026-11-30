@@ -8,6 +8,7 @@
     "start": "next start",
     "type-check": "tsc --noEmit",
     "test:unit": "vitest run tests/unit --passWithNoTests",
+    "test:coverage": "vitest run tests/unit --coverage",
     "test:integration": "vitest run tests/integration --passWithNoTests",
     "test:e2e": "playwright test",
     "test": "bun run test:unit && bun run test:integration && playwright test"
@@ -41,6 +42,7 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
+    "@vitest/coverage-v8": "4.1.10",
     "dotenv": "^17.4.2",
     "jsdom": "^29.1.1",
     "postcss": "^8.5.23",
