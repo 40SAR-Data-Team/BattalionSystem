@@ -27,11 +27,8 @@ export default function ConductsTab({ company, companyLabel }: { company: Compan
   const soldiersQ = useSoldiers(company)
   const exceptionsQ = useExceptions(company)
   const conductsQ = useConducts(company)
-  const decisionsQ = useConductDecisions(company)
   const settingsQ = useSettingsQuery(company)
   const { run, busy, error: writeError } = useWrite(company)
-  const { loading, error: loadError } = combine(soldiersQ, exceptionsQ, conductsQ, decisionsQ, settingsQ)
-  const error = writeError ?? loadError
   const conducts = conductsQ.data ?? []
   const settings = settingsQ.data
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -43,6 +40,9 @@ export default function ConductsTab({ company, companyLabel }: { company: Compan
   const past = conducts.filter((c) => conductEnd(c) < today).reverse()
   const selected =
     conducts.find((c) => c.id === selectedId) ?? nearestConduct(upcoming.length ? upcoming : conducts, new Date())
+  const decisionsQ = useConductDecisions(company, selected?.id)
+  const { loading, error: loadError } = combine(soldiersQ, exceptionsQ, conductsQ, decisionsQ, settingsQ)
+  const error = writeError ?? loadError
 
   const parts = useMemo(
     () => (selected && settings

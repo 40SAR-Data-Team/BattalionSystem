@@ -108,7 +108,7 @@ describe('ConductRepository', () => {
     const soldier = (await new SoldierRepository('test').list()).data[0]
     await repo.decide(id!, soldier.id!, false, 'LD')
     await repo.decide(id!, soldier.id!, true, null) // a second call replaces the first
-    const calls = (await repo.listDecisions()).data.filter((d) => d.conduct_id === id)
+    const calls = (await repo.listDecisions(id!)).data
     expect(calls).toHaveLength(1)
     expect(calls[0]).toMatchObject({ participating: true, reason: null })
     await repo.remove(id!)

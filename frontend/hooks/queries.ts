@@ -42,9 +42,10 @@ export const useDuties = (company: Company, from?: string, to?: string) =>
 /** Conducts by date. */
 export const useConducts = (company: Company) => useRows(company, ['conducts'], () => new ConductRepository(company).list())
 
-/** Every manual conduct participation call. */
-export const useConductDecisions = (company: Company) =>
-  useRows(company, ['conductDecisions'], () => new ConductRepository(company).listDecisions())
+/** The participation calls on one conduct; none while no conduct is picked. */
+export const useConductDecisions = (company: Company, conductId: string | undefined) =>
+  useRows(company, ['conductDecisions', conductId], async () =>
+    conductId ? new ConductRepository(company).listDecisions(conductId) : { data: [], error: null })
 
 /** Shared Overview marks for one date. */
 export const useOverviewMarks = (company: Company, date: string) =>

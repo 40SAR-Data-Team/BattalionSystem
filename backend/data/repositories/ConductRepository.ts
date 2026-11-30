@@ -40,9 +40,9 @@ export class ConductRepository extends CompanyRepository {
     return this.from().delete().eq('company', this.company).eq('id', id)
   }
 
-  /** Lists every manual participation call. */
-  async listDecisions(): Promise<ListResult<ConductDecision>> {
-    return rows<ConductDecision>(await this.decisions().select('*').eq('company', this.company))
+  /** Lists the participation calls on one conduct (all of a company's calls overflow the 1000-row API cap). */
+  async listDecisions(conductId: string): Promise<ListResult<ConductDecision>> {
+    return rows<ConductDecision>(await this.decisions().select('*').eq('company', this.company).eq('conduct_id', conductId))
   }
 
   /** Records whether a soldier takes part in a conduct, replacing any earlier call. */
