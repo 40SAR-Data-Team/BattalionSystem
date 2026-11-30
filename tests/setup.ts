@@ -25,7 +25,7 @@ if (typeof HTMLElement !== 'undefined') {
   HTMLElement.prototype.scrollIntoView = () => {}
 }
 
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom/vitest'
 import { vi } from 'vitest'
 
 vi.mock('@vercel/analytics', () => ({
