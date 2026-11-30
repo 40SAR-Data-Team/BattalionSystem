@@ -15,6 +15,7 @@ export default defineConfig({
     fileParallelism: false,
     coverage: {
       provider: 'v8',
+      reporter: ['text', 'lcov'],
       thresholds: { lines: 80, functions: 80 },
     },
   },

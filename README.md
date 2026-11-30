@@ -1,3 +1,12 @@
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="BattalionSystem" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/40SAR-Data-Team/BattalionSystem/actions/workflows/ci.yml"><img src="https://github.com/40SAR-Data-Team/BattalionSystem/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://codecov.io/gh/40SAR-Data-Team/BattalionSystem"><img src="https://codecov.io/gh/40SAR-Data-Team/BattalionSystem/graph/badge.svg" alt="Coverage"></a>
+</p>
+
 # Hercules Company Dashboard
 
 Company admin for 40SAR Hercules: daily parade state, report sick, nominal roll, off and leave balances, duty roster and conduct tracking, all in one page.
