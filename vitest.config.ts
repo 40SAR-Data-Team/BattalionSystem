@@ -13,6 +13,10 @@ export default defineConfig({
     // Integration tests share a real Supabase DB — run files sequentially to
     // avoid seed/truncate race conditions between parallel test files
     fileParallelism: false,
+    coverage: {
+      provider: 'v8',
+      thresholds: { lines: 80, functions: 80 },
+    },
   },
   resolve: {
     alias: {
