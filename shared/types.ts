@@ -9,6 +9,8 @@ export interface Soldier {
   on_strength?: boolean
   /** Bunk label when the 4D does not give it, e.g. "ASA + MEDIC BUNK". */
   bunk?: string | null
+  /** false = duty points not tracked. Absent = tracked. */
+  duty_tracked?: boolean
 }
 
 export interface Exception {
