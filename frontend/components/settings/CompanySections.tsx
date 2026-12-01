@@ -226,7 +226,7 @@ export function InOutSection({ company, settings }: Props) {
   )
 }
 
-/** Settings: the Overview tab's bunk strength message and what keeps a trooper out of the bunk. */
+/** Settings: the Overview tab's bunk strength message. */
 export function OverviewSection({ company, settings }: Props) {
   return (
     <SettingsForm<Pick<AppSettings, 'overview'>>
@@ -235,17 +235,8 @@ export function OverviewSection({ company, settings }: Props) {
       schema={AppSettingsSchema.pick({ overview: true })}
       defaultValues={{ overview: settings.overview }}
     >
-      {({ register, watch, setValue }) => (
-        <>
-          <Field label="Message title"><Input placeholder="e.g. CURRENT STRENGTH CAA" {...register('overview.message_title')} /></Field>
-          <Group label="Out of the bunk (besides anything counted absent)">
-            <CheckList
-              options={EXCEPTION_SCOPES}
-              value={watch('overview.out_scopes')}
-              onChange={(x) => setValue('overview.out_scopes', x, { shouldDirty: true })}
-            />
-          </Group>
-        </>
+      {({ register }) => (
+        <Field label="Message title"><Input placeholder="e.g. CURRENT STRENGTH CAA" {...register('overview.message_title')} /></Field>
       )}
     </SettingsForm>
   )

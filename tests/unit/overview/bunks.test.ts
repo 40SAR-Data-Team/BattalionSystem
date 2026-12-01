@@ -24,14 +24,13 @@ const SOLDIERS = [
   { ...S('i', 'PTE', 'POSTED OUT', '1104'), on_strength: false },
 ]
 const EXCEPTIONS = [
-  ex('a', 'Others', 'Stay Out', false),
+  ex('a', 'Others', 'Stay Out', true),
   ex('b', 'Off/Leave', 'Annual Leave', true),
-  ex('e', 'Others', 'Stay Out', false),
+  ex('e', 'Others', 'Stay Out', true),
   ex('e', 'Att C', 'MC', true),
   ex('d', 'Status', 'Excuse Boots', false), // a status keeps him in the bunk
   ex('g', 'Att C', 'Cough', true, 'RSO'), // shown by category, not reason
 ]
-const OUT_SCOPES = ['Others']
 const DUTIES: DutyEntry[] = [
   { duty_type: 'COS', date: DAY, name: 'JOHN SANTO / ZENG YI CHUN' }, // COS and Duty Clerk count in the bunk
   { duty_type: 'RG1', date: DAY, name: 'JAY LIEW' },
@@ -47,7 +46,7 @@ describe('bunkOf', () => {
 })
 
 describe('buildBunks', () => {
-  const groups = buildBunks(SOLDIERS, EXCEPTIONS, DUTIES, DAY, new Set(['c']), OUT_SCOPES)
+  const groups = buildBunks(SOLDIERS, EXCEPTIONS, DUTIES, DAY, new Set(['c']))
 
   it('groups by platoon and bunk, standalone bunks last, no-bunk and posted-out left out', () => {
     expect(groups.map((g) => [g.platoon, g.bunks.map((b) => [b.label, b.members.length])])).toEqual([
@@ -71,12 +70,9 @@ describe('buildBunks', () => {
 })
 
 describe('in-camp duties', () => {
-  it('keeps COS and Covering Medic in the bunk, labelled with the duty', () => {
-    const duties: DutyEntry[] = [
-      ...DUTIES,
-      { duty_type: 'Covering Medic', date: DAY, name: 'KAI YANG / EDMUND CHEW / JOHN SANTO' },
-    ]
-    const members = buildBunks(SOLDIERS, [], duties, DAY, new Set(), OUT_SCOPES).flatMap((g) => g.bunks.flatMap((b) => b.members))
+  it('keeps COS and non-absent Others (Covering Medic) in the bunk, labelled', () => {
+    const medics = ['a', 'c', 'f'].map((id) => ex(id, 'Others', 'Covering Medic', false))
+    const members = buildBunks(SOLDIERS, medics, DUTIES, DAY, new Set()).flatMap((g) => g.bunks.flatMap((b) => b.members))
     const of = (name: string) => members.find((m) => m.soldier.name === name)!
     expect(of('JOHN SANTO')).toMatchObject({ reasons: [], duty: 'COS, Covering Medic' })
     expect(of('KAI YANG')).toMatchObject({ reasons: [], duty: 'Covering Medic' })
@@ -84,10 +80,15 @@ describe('in-camp duties', () => {
     expect(of('JAY LIEW')).toMatchObject({ reasons: ['Guard Duty'] })
     expect(of('JAY LIEW').duty).toBeUndefined()
   })
+
+  it('labels any exception not counted absent, e.g. a status, and keeps them in', () => {
+    const members = buildBunks(SOLDIERS, [ex('b', 'Status', 'Excuse Boots', false)], [], DAY, new Set()).flatMap((g) => g.bunks.flatMap((b) => b.members))
+    expect(members.find((m) => m.soldier.name === 'ASHRAF BIN AFFENDY')).toMatchObject({ reasons: [], duty: 'Status - Excuse Boots' })
+  })
 })
 
 describe('present despite a reason', () => {
-  const groups = buildBunks(SOLDIERS, EXCEPTIONS, [], DAY, new Set(), OUT_SCOPES, new Set(['a']))
+  const groups = buildBunks(SOLDIERS, EXCEPTIONS, [], DAY, new Set(), new Set(['a']))
 
   it('counts the soldier in, flags the reason, and lists them in the message', () => {
     const kai = groups[0].bunks[0].members.find((m) => m.soldier.name === 'KAI YANG')!
@@ -98,7 +99,7 @@ describe('present despite a reason', () => {
 
 describe('generateBunkMessage', () => {
   it('prints each bunk\'s strength and only who is out', () => {
-    const groups = buildBunks(SOLDIERS, EXCEPTIONS, [], DAY, new Set(), OUT_SCOPES)
+    const groups = buildBunks(SOLDIERS, EXCEPTIONS, [], DAY, new Set())
     expect(generateBunkMessage('Strength CAA', DAY, '21:30', groups)).toBe([
       '*STRENGTH CAA 111026 2130HRS*',
       '',
@@ -119,7 +120,7 @@ describe('generateBunkMessage', () => {
 
 describe('excusing stay-in personnel', () => {
   const stayIn: Exception = { ...ex('d', 'Status', 'Excuse Stay-In', false) }
-  const out = (exclude: boolean) => buildBunks(SOLDIERS, applyExcludeStayIn([stayIn], exclude), [], DAY, new Set(), OUT_SCOPES)
+  const out = (exclude: boolean) => buildBunks(SOLDIERS, applyExcludeStayIn([stayIn], exclude), [], DAY, new Set())
     .flatMap((g) => g.bunks.flatMap((b) => b.members)).find((m) => m.soldier.name === 'JAY LIEW')!
 
   it('keeps a stay-in soldier in the bunk unless excluded', () => {

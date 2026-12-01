@@ -158,7 +158,7 @@ describe('conduct state text', () => {
       { date: today, key: 'fit', kind: 'out' as const },
       { date: today, key: 'ld', kind: 'present' as const },
     ]
-    const calls = seedDecisions(C(), SOLDIERS, exs, [], marks, [], today)
+    const calls = seedDecisions(C(), SOLDIERS, exs, [], marks, today)
     const by = (id: string) => calls.find((x) => x.soldier_id === id)
     expect(by('mc')).toMatchObject({ participating: false, group_kind: 'out-of-camp', reason: 'MC' })
     expect(by('fit')).toMatchObject({ participating: false, group_kind: 'out-of-camp', reason: null })

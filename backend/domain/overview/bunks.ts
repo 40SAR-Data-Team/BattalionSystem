@@ -23,7 +23,7 @@ export function bunkOf(s: Soldier): string | null {
 }
 
 /** Duties done in camp: the trooper still counts in the bunk. */
-const IN_CAMP_DUTIES = ['COS', 'Duty Clerk', 'Duty Medic', 'Covering Medic']
+const IN_CAMP_DUTIES = ['COS', 'Duty Clerk']
 
 /** Why they are out: Status and Others show "Scope - reason", the rest their category (exceptionType), e.g. RSO. */
 const reasonLabel = (e: Exception): string =>
@@ -40,7 +40,7 @@ export interface BunkMember {
   reasons: string[]
   /** Reasons the soldier should be out but was marked present anyway; undefined otherwise. */
   flagged?: string[]
-  /** In-camp duties that day (e.g. COS); they stay in the bunk. */
+  /** In-camp duties and non-absent exceptions that day (e.g. COS, Covering Medic); they stay in the bunk. */
   duty?: string
 }
 
@@ -70,17 +70,16 @@ const natural = (a: string, b: string) => a.localeCompare(b, undefined, { numeri
 
 /**
  * Groups on-strength troopers by platoon and bunk with their reasons for being out on `date`.
- * Out of the bunk: an absence, an exception in `outScopes` (Settings > Overview), or a duty that day not in IN_CAMP_DUTIES.
- * In-camp duties stay in and are labelled in `duty`.
+ * Out of the bunk: an exception counted absent, or a duty that day not in IN_CAMP_DUTIES.
+ * In-camp duties and exceptions not counted absent (e.g. Others - Covering Medic) stay in and are labelled in `duty`.
  * Reasons show the exception's category (exceptionType), e.g. RSO; Status and Others show "Scope - reason".
  * `markedOut` holds soldier keys unticked by hand; `markedPresent` holds keys ticked in despite a reason (flagged).
  */
 export function buildBunks(
-  soldiers: Soldier[], exceptions: Exception[], duties: DutyEntry[], date: string, markedOut: Set<string>, outScopes: string[],
+  soldiers: Soldier[], exceptions: Exception[], duties: DutyEntry[], date: string, markedOut: Set<string>,
   markedPresent: Set<string> = new Set(),
 ): BunkGroup[] {
   const people = soldiers.filter((s) => isOnStrength(s) && !isCommander(s))
-  const keepsOut = (e: Exception) => e.counts_as_absence || outScopes.includes(e.scope)
   const active = buildActiveMap(exceptions, people, date)
   const onDuty = new Map<string, string[]>()
   const inCamp = new Map<string, string[]>()
@@ -95,7 +94,7 @@ export function buildBunks(
     if (!label) continue
     const key = soldierKeyOf(soldier)
     const reasons = [
-      ...(active.get(key) ?? []).filter(keepsOut).map(reasonLabel),
+      ...(active.get(key) ?? []).filter((e) => e.counts_as_absence).map(reasonLabel),
       ...(onDuty.get(soldier.name) ?? []),
     ]
     if (!reasons.length && markedOut.has(key)) reasons.push(NO_REASON)
@@ -103,8 +102,11 @@ export function buildBunks(
     const member: BunkMember = markedPresent.has(key) && unique.length
       ? { soldier, reasons: [], flagged: unique }
       : { soldier, reasons: unique }
-    const duty = inCamp.get(soldier.name)
-    if (duty) member.duty = duty.join(', ')
+    // Exceptions not counted absent keep them in but still show; Others shows the bare reason (e.g. Covering Medic)
+    const notes = (active.get(key) ?? []).filter((e) => !e.counts_as_absence)
+      .map((e) => (e.scope === 'Others' ? e.reason?.trim() || 'Others' : reasonLabel(e)))
+    const duty = [...(inCamp.get(soldier.name) ?? []), ...notes]
+    if (duty.length) member.duty = [...new Set(duty)].join(', ')
     bunks.set(label, [...(bunks.get(label) ?? []), member])
   }
 
