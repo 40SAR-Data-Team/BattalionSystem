@@ -1,6 +1,6 @@
 import { renderWithQuery } from '@/tests/fixtures/render'
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import NominalRoll from '@/frontend/components/nominal-roll/NominalRoll'
 import { supabase } from '@/backend/data/client'
@@ -79,4 +79,24 @@ describe('NominalRoll', () => {
       .eq('name', 'ONG JUN SHENG')
     expect(data).toHaveLength(0)
   })
+
+  it('Duty checkbox turns duty tracking off and back on in the DB', async () => {
+    renderWithQuery(<NominalRoll company="test" />)
+    await waitFor(() => expect(screen.queryByText('Loading...')).not.toBeInTheDocument(), { timeout: 10000 })
+
+    const tracked = async () => (await supabase.from('NominalRoll').select('duty_tracked').eq('company', 'test').eq('name', 'GOH RONG HAO').single()).data!.duty_tracked
+    const box = () => within(screen.getByText('GOH RONG HAO').closest('tr')!).getByRole('checkbox', { name: 'Tracked for duty' })
+
+    expect(await tracked()).toBe(true) // new rows default to tracked
+    expect(box()).toBeChecked()
+
+    await userEvent.click(box())
+    await waitFor(async () => expect(await tracked()).toBe(false), { timeout: 10000 })
+    await waitFor(() => expect(box()).not.toBeChecked(), { timeout: 10000 })
+
+    await userEvent.click(box())
+    await waitFor(async () => expect(await tracked()).toBe(true), { timeout: 10000 })
+    await waitFor(() => expect(box()).toBeChecked(), { timeout: 10000 })
+  })
 })
+

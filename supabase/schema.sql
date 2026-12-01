@@ -19,11 +19,14 @@ CREATE TABLE IF NOT EXISTS public."NominalRoll" (
   four_d      text,
   on_strength boolean NOT NULL DEFAULT true,
   bunk        text,
+  duty_tracked boolean NOT NULL DEFAULT true,
   PRIMARY KEY (company, name)
 );
 -- id: stable per soldier so exceptions survive a rename; (company, name) stays the key for the upsert-on-name bulk import
 -- on_strength false = posted out: hidden from strength and the roll, history kept
 -- bunk: label for soldiers whose 4D does not give it (e.g. 'ASA + MEDIC BUNK'); null = read off the 4D
+-- duty_tracked false = duty points not tracked (hidden from the Duty Dashboard)
+ALTER TABLE public."NominalRoll" ADD COLUMN IF NOT EXISTS duty_tracked boolean NOT NULL DEFAULT true;
 
 -- soldier_id SET NULL, not CASCADE: clearing the roll before a bulk re-import must not wipe
 -- exceptions; they fall back to matching by name. type: the fine-grained kind (MC, LD, ...);

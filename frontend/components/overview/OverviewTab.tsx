@@ -40,8 +40,8 @@ export default function OverviewTab({ company }: { company: Company }) {
   const paradeTime = nowSGTime()
   const setDate = setDateState
   const groups = useMemo(
-    () => buildBunks(soldiers, applyExcludeStayIn(exceptions, excludeStayIn), duties, date, markedOut, settings?.overview.out_scopes ?? [], markedPresent),
-    [soldiers, exceptions, excludeStayIn, duties, date, markedOut, markedPresent, settings],
+    () => buildBunks(soldiers, applyExcludeStayIn(exceptions, excludeStayIn), duties, date, markedOut, markedPresent),
+    [soldiers, exceptions, excludeStayIn, duties, date, markedOut, markedPresent],
   )
   const counted = groups.reduce((n, g) => n + g.bunks.reduce((m, b) => m + b.members.length, 0), 0)
   const uncounted = soldiers.filter((s) => isOnStrength(s) && !isCommander(s)).length - counted
@@ -115,14 +115,13 @@ export default function OverviewTab({ company }: { company: Company }) {
                 <ul className="text-sm">
                   {b.members.map(({ soldier: s, reasons, flagged, duty }) => {
                     const keyed = !!flagged || (reasons.length > 0 && reasons[0] !== NO_REASON)
+                    const note = [...reasons, flagged && `⚠️ ${flagged.join(', ')}`, duty].filter(Boolean).join(', ')
                     return (
                       <li key={s.name}>
-                        <label className="flex items-center gap-2 py-0.5">
+                        <label className="flex items-start gap-2 py-0.5">
                           <Checkbox checked={reasons.length === 0} onChange={() => toggle(s, keyed)} />
                           <span className={`truncate ${reasons.length ? 'text-ink-60' : 'text-ink'}`}>{[s.four_d, s.rank, s.name].filter(Boolean).join(' ')}</span>
-                          {reasons.length > 0 && <span className="ml-auto shrink-0 text-xs text-ink-60">{reasons.join(', ')}</span>}
-                          {flagged && <span className="ml-auto shrink-0 text-xs text-ink-60">⚠️ {flagged.join(', ')}</span>}
-                          {duty && !reasons.length && !flagged && <span className="ml-auto shrink-0 text-xs text-ink-60">{duty}</span>}
+                          {note && <span className="ml-auto min-w-0 max-w-[50%] break-words text-right text-xs text-ink-60">{note}</span>}
                         </label>
                       </li>
                     )

@@ -71,7 +71,7 @@ export default function ConductsTab({ company, companyLabel }: { company: Compan
       const [duties, marks] = await Promise.all([new DutyRepository(company).list(day, day), new OverviewMarkRepository(company).list(day)])
       const calls = seedDecisions(
         { ...row, id: res.id }, conductSoldiers(soldiersQ.data ?? [], settings!.conducts.include_hq), exceptionsQ.data ?? [],
-        duties.data ?? [], marks.data ?? [], settings!.overview.out_scopes, today,
+        duties.data ?? [], marks.data ?? [], today,
       )
       return calls.length ? conductRepo.decideMany(res.id, calls) : res
     })

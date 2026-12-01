@@ -158,10 +158,10 @@ export function generateConductState(companyLabel: string, c: Conduct, parts: Pa
  * everyone absent (a reason or unticked) -> out of camp. Everyone present takes part.
  */
 export function seedDecisions(
-  conduct: Conduct, soldiers: Soldier[], exceptions: Exception[], duties: DutyEntry[], marks: OverviewMark[], outScopes: string[], todayISO: string,
+  conduct: Conduct, soldiers: Soldier[], exceptions: Exception[], duties: DutyEntry[], marks: OverviewMark[], todayISO: string,
 ): Omit<ConductDecision, 'id' | 'conduct_id'>[] {
   const keys = (kind: OverviewMark['kind']) => new Set(marks.filter((m) => m.kind === kind).map((m) => m.key))
-  const groups = buildBunks(soldiers, exceptions, duties, conductDay(conduct, todayISO), keys('out'), outScopes, keys('present'))
+  const groups = buildBunks(soldiers, exceptions, duties, conductDay(conduct, todayISO), keys('out'), keys('present'))
   return groups.flatMap((g) => g.bunks.flatMap((b) => b.members)).flatMap(({ soldier, reasons, flagged }) =>
     soldier.id && !flagged && reasons.length
       ? [{ soldier_id: soldier.id, participating: false, group_kind: 'out-of-camp' as const, reason: reasons.filter((r) => r !== NO_REASON).join(', ') || null }]

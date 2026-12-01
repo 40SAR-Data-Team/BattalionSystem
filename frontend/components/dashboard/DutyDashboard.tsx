@@ -27,7 +27,7 @@ export default function DutyDashboard({ company }: { company: Company }) {
   const { loading, error } = combine(soldiersQ, dutiesQ, settingsQ)
   const settings = settingsQ.data
   const dutyTypes = useMemo(() => (settings ? pointsDutyTypes(settings) : []), [settings])
-  const soldiers = useMemo(() => (soldiersQ.data ?? []).filter(isOnStrength), [soldiersQ.data])
+  const soldiers = useMemo(() => (soldiersQ.data ?? []).filter((s) => isOnStrength(s) && s.duty_tracked !== false), [soldiersQ.data])
   // Every guard role earns points as one Guard Duty
   const duties = useMemo<DutyEntry[]>(
     () => (dutiesQ.data ?? []).map((d) => ({ ...d, duty_type: pointsGroupOf(d.duty_type) })),
@@ -37,6 +37,7 @@ export default function DutyDashboard({ company }: { company: Company }) {
   const [dayFilter, setDayFilter] = useState<'all' | 'weekday' | 'weekend'>('all')
   const [sortCol, setSortCol] = useState<string | null>(null)
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
+  const [showZero, setShowZero] = useState(false)
 
   /** Sorts by a column; clicking the same column flips the direction. */
   function handleSort(col: string) {
@@ -102,6 +103,9 @@ export default function DutyDashboard({ company }: { company: Company }) {
     return sortByPoints(visible, filterPoints)
   }, [visible, filterPoints, filter, sortCol, sortDir, pointsByDutyType])
   const maxPts = Math.max(...sorted.map(s => filterPoints[s.name] ?? 0), 1)
+  const withPts = sorted.filter(s => filterPoints[s.name])
+  const zeroCount = sorted.length - withPts.length
+  const shown = showZero ? sorted : withPts
 
   if (loading) return <Loading />
 
@@ -127,18 +131,25 @@ export default function DutyDashboard({ company }: { company: Company }) {
       />
 
       <div>
-        <SectionTitle>Duty Breakdown</SectionTitle>
+        <div className="flex items-baseline justify-between">
+          <SectionTitle>Duty Breakdown</SectionTitle>
+          {zeroCount > 0 && (
+            <button type="button" className="text-sm text-ink-60 hover:text-ink" aria-expanded={showZero} onClick={() => setShowZero(v => !v)}>
+              {showZero ? '▾' : '▸'} No points ({zeroCount})
+            </button>
+          )}
+        </div>
         <Table head={<>
           <Th>Name</Th>
           {filter === 'all' ? <>{dutyTypes.map(sortHeader)}{sortHeader('Total')}</> : sortHeader('Points')}
         </>}>
-          {sorted.length === 0 ? (
+          {shown.length === 0 ? (
             <tr>
               <td colSpan={filter === 'all' ? dutyTypes.length + 2 : 2} className="px-4 py-8 text-center text-sm text-ink-60">
                 No personnel in this category
               </td>
             </tr>
-          ) : sorted.map((s, i) => {
+          ) : shown.map((s, i) => {
             const total = filterPoints[s.name] ?? 0
             const isMax = total === maxPts && sorted.length > 1 && total > 0
             const totalCell = <td className={`${TD} text-center font-bold ${isMax ? 'text-ink' : 'text-ink-80'}`}>{total}</td>

@@ -62,8 +62,6 @@ export const AppSettingsSchema = z.object({
   overview: z.object({
     /** First words of the bunk strength message, e.g. "STRENGTH CAA". */
     message_title: z.string().min(1),
-    /** Scopes that keep a soldier out of the bunk even when not counted absent. */
-    out_scopes: z.array(z.string()),
     /** Parade picked when the Overview tab opens. */
   }),
 })
@@ -117,7 +115,7 @@ export function defaultSettings(company: Company): AppSettings {
       urti_keywords: ['urti', 'flu', 'cough', 'coughs', 'coughing', 'sore throat', 'phlegm', 'runny nose', 'blocked nose', 'sneeze', 'sneezing', 'fever', 'cold'],
     },
     conducts: { include_hq: !hq },
-    overview: { message_title: 'CURRENT STRENGTH CAA', out_scopes: ['Others'] },
+    overview: { message_title: 'CURRENT STRENGTH CAA' },
   }
 }
 

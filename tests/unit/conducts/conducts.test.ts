@@ -158,11 +158,19 @@ describe('conduct state text', () => {
       { date: today, key: 'fit', kind: 'out' as const },
       { date: today, key: 'ld', kind: 'present' as const },
     ]
-    const calls = seedDecisions(C(), SOLDIERS, exs, [], marks, [], today)
+    const calls = seedDecisions(C(), SOLDIERS, exs, [], marks, today)
     const by = (id: string) => calls.find((x) => x.soldier_id === id)
     expect(by('mc')).toMatchObject({ participating: false, group_kind: 'out-of-camp', reason: 'MC' })
     expect(by('fit')).toMatchObject({ participating: false, group_kind: 'out-of-camp', reason: null })
     expect(by('ld')).toBeUndefined()
     expect(by('fl')).toBeUndefined()
+  })
+
+  it('does not seed out of camp for an exception not counted absent (e.g. Covering Medic)', () => {
+    const exs = [ex({ soldier_id: 'fit', name: 'FIT GUY', scope: 'Others', reason: 'Covering Medic', start: today, end: today })]
+    expect(seedDecisions(C(), SOLDIERS, exs, [], [], today)).toEqual([])
+    // Same exception counted absent: out of camp
+    expect(seedDecisions(C(), SOLDIERS, [{ ...exs[0], counts_as_absence: true }], [], [], today))
+      .toEqual([{ soldier_id: 'fit', participating: false, group_kind: 'out-of-camp', reason: 'Others - Covering Medic' }])
   })
 })

@@ -10,7 +10,7 @@ import { bunkOf } from '@/backend/domain/overview/bunks'
 import { validateEdit, type EditRow } from '@/backend/domain/nominal-roll/nominal-roll-validation'
 import { groupByRankType, RANK_SECTIONS, sortSoldiers, type SoldierSortKey, type SortDir } from '@/backend/domain/nominal-roll/roster'
 import { useConfirmDelete } from '@/frontend/hooks/useConfirmDelete'
-import { inputClass } from '@/frontend/components/ui/fields'
+import { Checkbox, inputClass } from '@/frontend/components/ui/fields'
 import { SectionTitle } from '@/frontend/components/ui/layout'
 import { EditActions, RowActions, SortTh, TD, TD_EDIT, Table, Th, rowClass } from '@/frontend/components/ui/table'
 import RankDropdown from './RankDropdown'
@@ -122,6 +122,7 @@ export default function SoldierTables({ company, platoons, soldiers, repo, activ
                 <SortTh key={c.key} label={c.label} dir={sortKey === c.key ? sortDir : null} onSort={() => toggleSort(c.key)} />
               ))}
               <Th>Bunk</Th>
+              <Th>Duty</Th>
               <th />
             </>}>
               {group.map((s, i) => {
@@ -148,6 +149,7 @@ export default function SoldierTables({ company, platoons, soldiers, repo, activ
                         <td className={TD_EDIT}>
                           <input type="text" aria-label="Bunk" value={edit.bunk ?? ''} onChange={(e) => setEdit({ ...edit, bunk: e.target.value })} onKeyDown={keys} placeholder={bunkOf({ ...s, bunk: null }) ?? 'e.g. ASA + MEDIC BUNK'} className={editClass('bunk')} />
                         </td>
+                        <td className={TD_EDIT} />
                         <td className={TD_EDIT}>
                           <EditActions onSave={save} onCancel={cancel} saving={saving} />
                         </td>
@@ -162,6 +164,9 @@ export default function SoldierTables({ company, platoons, soldiers, repo, activ
                           {!isOnStrength(s) && <span className="ml-2 text-xs text-danger">posted out</span>}
                         </td>
                         <td className={`${TD} text-xs ${s.bunk ? 'text-ink-80' : 'text-ink-60'}`}>{bunkOf(s) ?? '–'}</td>
+                        <td className={TD}>
+                          <Checkbox aria-label="Tracked for duty" checked={s.duty_tracked !== false} onChange={(e) => repo.update(s.name, { duty_tracked: e.target.checked }).then(onChanged)} />
+                        </td>
                         <td className={TD}>
                           <RowActions
                             confirming={confirm.isConfirming(s.name)}
