@@ -141,7 +141,7 @@ describe('ParadeState', () => {
     await userEvent.click(screen.getByRole('button', { name: '+ Exception' }))
 
     const checkbox = screen.getByRole('checkbox', { name: 'Absent?' }) as HTMLInputElement
-    expect(checkbox.checked).toBe(true) // scope defaults to Off/Leave
+    expect(checkbox.checked).toBe(true) // scope defaults to Att C
 
     await userEvent.click(screen.getByRole('radio', { name: 'Status' }))
     expect(checkbox.checked).toBe(false)
@@ -159,13 +159,13 @@ describe('ParadeState', () => {
     await userEvent.click(screen.getByRole('button', { name: '+ Exception' }))
 
     const checkbox = screen.getByRole('checkbox', { name: 'Absent?' }) as HTMLInputElement
-    expect(checkbox.checked).toBe(true) // Off/Leave default
+    expect(checkbox.checked).toBe(true) // Att C default
 
     await userEvent.click(checkbox) // manually uncheck
     expect(checkbox.checked).toBe(false)
 
-    // Att C would normally default to true — manual toggle should stick
-    await userEvent.click(screen.getByRole('radio', { name: 'Att C' }))
+    // MA would normally default to true — manual toggle should stick
+    await userEvent.click(screen.getByRole('radio', { name: 'MA' }))
     expect(checkbox.checked).toBe(false)
   })
 
@@ -188,9 +188,9 @@ describe('ParadeState', () => {
     await userEvent.type(soldierInput, 'NG BOON')
     await userEvent.click(await screen.findByText('NG BOON SENG', {}, { timeout: 5000 }))
 
-    // Off/Leave defaults Absent? to checked — uncheck it
+    // Att C defaults Absent? to checked — uncheck it
     await userEvent.click(screen.getByRole('checkbox', { name: 'Absent?' }))
-    await userEvent.type(screen.getByPlaceholderText('e.g. Annual Leave, Off'), 'Off')
+    await userEvent.type(screen.getByPlaceholderText('e.g. Flu, Fever'), 'Off')
     // Add form's date fields default to today (not FIXTURE_DATE) — set them explicitly so the
     // new exception is active on the date this test is viewing.
     const dateInputs = document.querySelectorAll('input[type="date"]')
@@ -234,8 +234,8 @@ describe('ParadeState', () => {
     const suggestion = await screen.findByText('CHEN MING ZHI', {}, { timeout: 5000 })
     await userEvent.click(suggestion)
 
-    // Fill reason (scope defaults to Off/Leave)
-    const reasonInput = screen.getByPlaceholderText('e.g. Annual Leave, Off')
+    // Fill reason (scope defaults to Att C)
+    const reasonInput = screen.getByPlaceholderText('e.g. Flu, Fever')
     await userEvent.type(reasonInput, 'Annual Leave')
 
     // Submit

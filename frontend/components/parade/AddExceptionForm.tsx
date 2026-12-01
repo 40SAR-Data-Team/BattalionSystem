@@ -20,12 +20,12 @@ import { Segmented } from '@/frontend/components/ui/segmented'
 const ADD_SCOPES = EXCEPTION_SCOPES.filter((s) => s !== 'Report Sick')
 
 /** Form for a new exception dated `date`, or filled from the one being edited. */
-const initForm = (date: string, e?: Exception): ExForm => e
+const initForm = (date: string, settings: AppSettings | undefined, e?: Exception): ExForm => e
   ? {
     name: e.name, scope: e.scope as ExForm['scope'], reason: e.reason ?? '', start: e.start ?? '', end: e.end ?? '',
     counts_as_absence: e.counts_as_absence, time: e.time ?? '', location: e.location ?? '',
   }
-  : { name: '', scope: 'Off/Leave', reason: '', start: date, end: date, counts_as_absence: true, time: '', location: '' }
+  : { name: '', scope: 'Att C', reason: '', start: date, end: date, counts_as_absence: settings?.absence_scope_defaults['Att C'] ?? true, time: '', location: '' }
 
 /**
  * Form for adding an exception, or editing one when `editing` is set (remount per edit).
@@ -39,7 +39,7 @@ export default function AddExceptionForm({ date, settings, data, editing, onDone
   onDone: () => void
 }) {
   const { soldiers, repos, mutate, linkFields } = data
-  const [form, setForm] = useState<ExForm>(() => initForm(date, editing))
+  const [form, setForm] = useState<ExForm>(() => initForm(date, settings, editing))
   const [absenceTouched, setAbsenceTouched] = useState(!!editing)
   const [statusRows, setStatusRows] = useState<StatusRow[]>([{ start: editing?.start ?? date, end: editing?.end ?? date, reason: editing?.reason ?? '' }])
   const [errors, setErrors] = useState<Record<string, boolean>>({})
