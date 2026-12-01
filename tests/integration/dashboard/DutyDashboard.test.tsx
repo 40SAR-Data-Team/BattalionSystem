@@ -81,4 +81,42 @@ describe('DutyDashboard', () => {
 
     await supabase.from('Settings').update(RESET_SETTINGS).eq('company', 'test')
   })
+
+  it('folds soldiers with no points behind a toggle', async () => {
+    renderDashboard()
+    await loaded()
+
+    // LIM ZHEN HAO (CPL) is COS-eligible but holds no duty
+    expect(screen.queryByText(nameCell('LIM ZHEN HAO'))).not.toBeInTheDocument()
+    const toggle = screen.getByRole('button', { name: /No points \(\d+\)/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(pointsFor('LIM ZHEN HAO')).toBe('0')
+    expect(pointsFor('LEE JUN WEI')).toBe('1') // soldiers with points still listed
+
+    await userEvent.click(toggle)
+    expect(screen.queryByText(nameCell('LIM ZHEN HAO'))).not.toBeInTheDocument()
+  })
+
+  it('hides soldiers not tracked for duty, even with points, and shows them again once tracked', async () => {
+    const track = (on: boolean) => supabase.from('NominalRoll').update({ duty_tracked: on }).eq('company', 'test').eq('name', 'LEE JUN WEI')
+    try {
+      expect((await track(false)).error).toBeNull()
+      const { unmount } = renderDashboard()
+      await loaded()
+      expect(screen.getByText(nameCell('WONG KAH MENG'))).toBeInTheDocument()
+      expect(screen.queryByText(nameCell('LEE JUN WEI'))).not.toBeInTheDocument()
+      unmount()
+
+      expect((await track(true)).error).toBeNull()
+      renderDashboard()
+      await loaded()
+      expect(pointsFor('LEE JUN WEI')).toBe('1')
+    } finally {
+      await track(true)
+    }
+  })
 })
+

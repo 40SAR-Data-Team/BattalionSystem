@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { applyExcludeStayIn } from '@/backend/domain/parade/exception-table'
-import { bunkOf, buildBunks, generateBunkMessage } from '@/backend/domain/overview/bunks'
+import { NO_REASON, bunkOf, buildBunks, generateBunkMessage } from '@/backend/domain/overview/bunks'
 import type { DutyEntry, Exception, Soldier } from '@/shared/types'
 
 const DAY = '2026-10-11'
@@ -126,5 +126,73 @@ describe('excusing stay-in personnel', () => {
   it('keeps a stay-in soldier in the bunk unless excluded', () => {
     expect(out(false).reasons).toEqual([])
     expect(out(true).reasons).toEqual(['Status - Excuse Stay-In'])
+  })
+})
+
+describe('notes for exceptions not counted absent', () => {
+  const at = (soldier_id: string, scope: string, reason: string, start: string, end: string, absent = false): Exception =>
+    ({ ...ex(soldier_id, scope, reason, absent), start, end })
+  const member = (exs: Exception[], name: string, opts: { duties?: DutyEntry[]; out?: string[] } = {}) =>
+    buildBunks(SOLDIERS, exs, opts.duties ?? [], DAY, new Set(opts.out ?? []))
+      .flatMap((g) => g.bunks.flatMap((b) => b.members)).find((m) => m.soldier.name === name)!
+
+  it('labels any scope: Others by its bare reason, the rest by category or "Scope - reason"', () => {
+    const m = member([
+      ex('a', 'Others', 'Covering Medic', false),
+      ex('a', 'Status', 'Excuse Boots', false),
+      ex('a', 'Report Sick', 'Cough', false, 'RSI'),
+    ], 'KAI YANG')
+    expect(m).toMatchObject({ reasons: [], duty: 'Covering Medic, Status - Excuse Boots, RSI' })
+  })
+
+  it('falls back to "Others" when the reason is blank or whitespace', () => {
+    expect(member([ex('a', 'Others', '', false)], 'KAI YANG').duty).toBe('Others')
+    expect(member([ex('a', 'Others', '   ', false)], 'KAI YANG').duty).toBe('Others')
+  })
+
+  it('trims the Others reason and shows a repeated note once', () => {
+    const m = member([ex('a', 'Others', '  Covering Medic ', false), ex('a', 'Others', 'Covering Medic', false)], 'KAI YANG')
+    expect(m.duty).toBe('Covering Medic')
+  })
+
+  it('shows an absent exception only as a reason, never as a note', () => {
+    const m = member([ex('a', 'Others', 'Covering Medic', true)], 'KAI YANG')
+    expect(m).toMatchObject({ reasons: ['Others - Covering Medic'] })
+    expect(m.duty).toBeUndefined()
+  })
+
+  it('splits absent and non-absent exceptions on the same day', () => {
+    const m = member([ex('a', 'Att C', 'MC', true), ex('a', 'Others', 'Covering Medic', false)], 'KAI YANG')
+    expect(m).toMatchObject({ reasons: ['MC'], duty: 'Covering Medic' })
+  })
+
+  it('counts start and end days, and nothing outside them', () => {
+    const one = (start: string, end: string) => member([at('a', 'Others', 'Covering Medic', start, end)], 'KAI YANG').duty
+    expect(one(DAY, DAY)).toBe('Covering Medic')
+    expect(one('2026-10-09', DAY)).toBe('Covering Medic') // ends today
+    expect(one(DAY, '2026-10-13')).toBe('Covering Medic') // starts today
+    expect(one('2026-10-09', '2026-10-10')).toBeUndefined() // ended yesterday
+    expect(one('2026-10-12', '2026-10-13')).toBeUndefined() // starts tomorrow
+  })
+
+  it('ignores a revoked exception', () => {
+    expect(member([{ ...ex('a', 'Others', 'Covering Medic', false), revoked_at: '2026-10-10T00:00:00Z' }], 'KAI YANG').duty).toBeUndefined()
+  })
+
+  it('keeps the note when the soldier is unticked by hand', () => {
+    expect(member([ex('a', 'Others', 'Covering Medic', false)], 'KAI YANG', { out: ['a'] }))
+      .toMatchObject({ reasons: [NO_REASON], duty: 'Covering Medic' })
+  })
+
+  it('keeps the note next to an out-of-camp duty', () => {
+    const m = member([ex('d', 'Others', 'Covering Medic', false)], 'JAY LIEW', { duties: DUTIES })
+    expect(m).toMatchObject({ reasons: ['Guard Duty'], duty: 'Covering Medic' })
+  })
+
+  it('leaves notes out of the strength message and the count', () => {
+    const groups = buildBunks(SOLDIERS, [ex('a', 'Others', 'Covering Medic', false)], [], DAY, new Set())
+    const msg = generateBunkMessage('STRENGTH', DAY, '21:00', groups)
+    expect(msg).not.toContain('Covering Medic')
+    expect(msg).toContain('*PLT 1 BUNK 1 (3/3)*')
   })
 })

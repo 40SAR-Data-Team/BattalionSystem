@@ -153,6 +153,20 @@ describe('ParadeState', () => {
     expect(checkbox.checked).toBe(false)
   })
 
+  it('Att C default for Absent? follows Settings > absence_scope_defaults', async () => {
+    const { RESET_SETTINGS } = await import('@/tests/fixtures/config')
+    await supabase.from('Settings').update({ absence_scope_defaults: { ...RESET_SETTINGS.absence_scope_defaults, 'Att C': false } }).eq('company', 'test')
+    try {
+      await renderOnFixtureDate()
+      await userEvent.click(screen.getByRole('radio', { name: 'Exceptions' }))
+      await userEvent.click(screen.getByRole('button', { name: '+ Exception' }))
+      expect(screen.getByRole('radio', { name: 'Att C' })).toBeChecked()
+      expect(screen.getByRole('checkbox', { name: 'Absent?' })).not.toBeChecked()
+    } finally {
+      await supabase.from('Settings').update(RESET_SETTINGS).eq('company', 'test')
+    }
+  })
+
   it('manually toggling Absent? is preserved across scope changes', async () => {
     await renderOnFixtureDate()
     await userEvent.click(screen.getByRole('radio', { name: 'Exceptions' }))

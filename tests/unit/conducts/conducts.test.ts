@@ -165,4 +165,12 @@ describe('conduct state text', () => {
     expect(by('ld')).toBeUndefined()
     expect(by('fl')).toBeUndefined()
   })
+
+  it('does not seed out of camp for an exception not counted absent (e.g. Covering Medic)', () => {
+    const exs = [ex({ soldier_id: 'fit', name: 'FIT GUY', scope: 'Others', reason: 'Covering Medic', start: today, end: today })]
+    expect(seedDecisions(C(), SOLDIERS, exs, [], [], today)).toEqual([])
+    // Same exception counted absent: out of camp
+    expect(seedDecisions(C(), SOLDIERS, [{ ...exs[0], counts_as_absence: true }], [], [], today))
+      .toEqual([{ soldier_id: 'fit', participating: false, group_kind: 'out-of-camp', reason: 'Others - Covering Medic' }])
+  })
 })
