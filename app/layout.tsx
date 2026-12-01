@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { QueryProvider } from '@/frontend/providers/query-client'
+import { VersionCheck } from '@/frontend/components/VersionCheck'
 import './globals.css'
 
 // SF Pro on Apple devices via system-ui; Inter is the closest open substitute elsewhere
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <QueryProvider>
           {children}
         </QueryProvider>
+        <VersionCheck />
         <Analytics />
         <SpeedInsights />
       </body>
